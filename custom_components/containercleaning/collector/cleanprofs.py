@@ -60,7 +60,12 @@ def get_waste_data_raw(provider, postal_code, street_number, suffix):
             raise ValueError("Invalid and/or no JSON data received from provider") from err
 
         if response == []:
-            raise ValueError("Provider returned an empty array, no cleaning data available")
+            # A valid address without (future) planning yet: not an error.
+            _LOGGER.info("Provider '%s' has no cleaning schedule for this address yet", provider)
+            return []
+
+        if not isinstance(response, list):
+            raise ValueError("Unexpected JSON structure received from provider")
 
         _LOGGER.debug("Received %d raw records from provider", len(response))
 
